@@ -1,0 +1,307 @@
+<title>Voorgesorteerd door AI, besloten door een mens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Eén lichte stand en één letterfamilie. Zie presentatie/stijl.py. */
+  :root {
+    color-scheme: light;
+    --paper: #f4f6f7;
+    --card: #ffffff;
+    --ink: #161e27;
+    --muted: #5c6b79;
+    --faint: #8a98a5;
+    --line: #d5dce2;
+    --box: #e6ebef;
+    --rail: #22303f;
+    --signal: #a8452a;
+    --good: #2f6b4f;
+    --good-bg: #e4efe9;
+    --mark: #22303f;
+    --mark-ink: #f4f6f7;
+    --sans: "IBM Plex Sans", ui-sans-serif, system-ui, "Segoe UI", Helvetica, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font-family: var(--sans); font-size: 16px; line-height: 1.55;
+         padding: 0 16px 64px; }
+  .wrap { max-width: 1060px; margin: 0 auto; }
+  h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
+  h1 { font-size: clamp(2rem, 1.15rem + 3.6vw, 3.5rem); line-height: 1.03;
+       letter-spacing: -.024em; font-weight: 700; }
+  h2 { font-size: clamp(1.2rem, 1.05rem + .7vw, 1.5rem); line-height: 1.2;
+       margin-bottom: .55rem; }
+  h3 { font-size: 1rem; }
+  p { margin: 0 0 .85rem; }
+
+  header.top { padding: 50px 0 10px; }
+  .strap { font-family: var(--mono); font-size: clamp(.84rem, .78rem + .3vw, 1rem);
+           color: var(--signal); letter-spacing: .01em; margin: 1rem 0 0; }
+
+  /* ---- de tekst doet het werk ---- */
+  .hoofd { display: grid; gap: 30px; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+           align-items: start; margin-top: 30px; }
+  @media (max-width: 880px) { .hoofd { grid-template-columns: 1fr; gap: 24px; } }
+
+  .kern p { font-size: clamp(1.1rem, 1rem + .6vw, 1.4rem); line-height: 1.42;
+            max-width: 40ch; margin: 0 0 1.05rem; }
+  .kern p.zacht { color: var(--muted); }
+  .kern p b { font-weight: 600; }
+
+  /* ---- de zeven principes, regel voor regel ---- */
+  .principes { margin-top: 38px; }
+  .principes ol { list-style: none; margin: 1.05rem 0 0; padding: 0; counter-reset: h;
+                  display: grid; gap: 1px; background: var(--line);
+                  border: 1px solid var(--line); border-radius: 3px; }
+  .principes li { background: var(--card); padding: 13px 16px; counter-increment: h;
+                  opacity: 1; }
+  .principes li b { display: block; font-size: .98rem; font-weight: 600; }
+  .principes li b::before { content: counter(h); font-family: var(--mono); font-size: .78rem;
+                            color: var(--signal); font-weight: 400; margin-right: 9px; }
+  /* De zeven regels worden uitgetypt. De zeven plekken staan er vanaf het begin, met hun
+     tekst erin: zet iemand JavaScript uit, dan staat er gewoon een lijst. Het typen begint
+     pas als het script de regels leeghaalt, en dan hangt het hele lijstje er al. */
+  .principes li b { min-height: 1.45em; }
+  .principes li .uitleg { display: block; font-size: .87rem; color: var(--muted);
+                          margin-top: .15rem; padding-left: 25px; }
+  .principes.wacht li .uitleg { min-height: 1.3em; }
+  .principes.wacht .typ.typt::after {
+    content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px;
+    background: var(--signal); vertical-align: -.14em; animation: pink .62s step-end infinite;
+  }
+  @keyframes pink { 50% { opacity: 0; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---- het bewijs: klein, stil, en echt ---- */
+  .bewijs { position: sticky; top: 20px; }
+  @media (max-width: 880px) { .bewijs { position: static; } }
+  .schermpje { border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+               background: var(--card); box-shadow: 0 10px 26px rgba(16, 24, 33, .13); }
+  .schermpje .kop { background: var(--rail); color: #dce4ea; padding: 8px 11px;
+                    display: flex; align-items: center; gap: 7px; }
+  .schermpje .kop .punt { width: 7px; height: 7px; border-radius: 50%; background: #475a6c;
+                          flex: none; }
+  .schermpje .kop span.t { font-family: var(--mono); font-size: .66rem; opacity: .8;
+                           margin-left: 4px; }
+  .schermpje .vz { padding: 9px 11px; border-bottom: 1px solid var(--line);
+                   background: var(--box); font-size: .73rem; color: var(--muted); }
+  .schermpje .vz b { display: block; font-family: var(--mono); font-size: .62rem;
+                     color: var(--faint); font-weight: 400; margin-bottom: 2px; }
+  .schermpje ol { list-style: none; margin: 0; padding: 0; }
+  .br { display: grid; grid-template-columns: 15px minmax(0, 1fr) auto; gap: 7px;
+        align-items: baseline; padding: 7px 11px; border-bottom: 1px solid var(--line);
+        font-size: .73rem; }
+  .br .vink { color: var(--good); font-size: .8rem; line-height: 1; }
+  .br .nm { line-height: 1.3; overflow-wrap: anywhere; color: var(--muted); }
+  .br .st { font-family: var(--mono); font-size: .6rem; color: var(--faint);
+            white-space: nowrap; }
+  .br.erbij { background: var(--good-bg); }
+  .br.erbij .nm { color: var(--ink); font-weight: 600; }
+  .br.erbij .st { color: var(--good); }
+  .schermpje .reden { padding: 10px 11px 11px; border-bottom: 1px solid var(--line); }
+  .schermpje .reden b { display: block; font-family: var(--mono); font-size: .62rem;
+                        color: var(--faint); font-weight: 400; margin-bottom: 4px; }
+  .schermpje .reden p { font-size: .745rem; line-height: 1.45; margin: 0; }
+  .schermpje .knopjes { display: flex; gap: 5px; padding: 9px 11px; flex-wrap: wrap; }
+  .schermpje .knopjes span { font-size: .67rem; padding: 4px 8px; border-radius: 2px;
+                             border: 1px solid var(--line); color: var(--muted); }
+  .schermpje .knopjes span.ja { border-color: var(--good); color: var(--good);
+                                font-weight: 600; }
+  .onder { font-size: .8rem; color: var(--faint); margin: 10px 0 0; }
+
+  /* ---- de cijfers ---- */
+  .cijfers { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+             margin-top: 44px; }
+  .cijfer { background: var(--card); border: 1px solid var(--line); border-radius: 3px;
+            padding: 17px 18px; }
+  /* Drie uitkomsten die alle drie in ons voordeel zijn, en dat is aan een kale 0 niet te
+     zien. Het vinkje zegt hoe je het getal moet lezen; groen is op deze pagina al de kleur
+     van 'akkoord', dus het is geen nieuw teken maar hetzelfde teken. */
+  .cijfer { border-top: 3px solid var(--good); }
+  .cijfer .groot { font-family: var(--mono); font-size: 2.05rem; line-height: 1;
+                   font-weight: 500; letter-spacing: -.02em; color: var(--good); }
+  .cijfer h3 { margin: .6rem 0 .3rem; }
+  .cijfer h3 .vink { color: var(--good); font-weight: 400; margin-right: 6px; }
+  .cijfer p { font-size: .86rem; color: var(--muted); margin: 0; }
+
+  .blok { margin-top: 20px; background: var(--card); border: 1px solid var(--line);
+          border-radius: 3px; padding: 18px 18px 15px; }
+  .mager { max-width: 64ch; color: var(--muted); font-size: .92rem; }
+
+  footer { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line);
+           font-size: .84rem; color: var(--faint); }
+  @media (prefers-reduced-motion: reduce) {
+    .principes.wacht .typ.typt::after { animation: none; }
+  }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <h1>Laat het uitzoekwerk<br>&rsquo;s nachts gebeuren</h1>
+  <p class="strap">Voorgesorteerd door AI. Besloten door een mens.</p>
+</header>
+
+<div class="hoofd">
+  <div>
+    <div class="kern">
+      <p>Welke stukken uit het archief vallen onder dit Woo-verzoek? De vraag is simpel
+        maar kost veel tijd.</p>
+      <p class="zacht">Dit systeem doet dat deel &rsquo;s nachts.</p>
+    </div>
+
+    <section class="principes" id="principes">
+      <h2>Zeven principes</h2>
+      <ol>
+        <li><b><span class="typ kop">Het systeem stelt voor, de behandelaar beslist</span></b><span class="uitleg"><span class="typ">Er is geen stand waarin dat anders is. Niet een knop die uit staat: niet gebouwd.</span></span></li>
+        <li><b><span class="typ kop">Ordenen, niet filteren</span></b><span class="uitleg"><span class="typ">Niets wordt weggelaten. Wat buiten de reikwijdte valt staat er met de reden bij.</span></span></li>
+        <li><b><span class="typ kop">Recall gaat vóór precisie</span></b><span class="uitleg"><span class="typ">Een document te veel kost een minuut. Een document te weinig is een gebrekkig besluit.</span></span></li>
+        <li><b><span class="typ kop">Er wordt niets in het archief geschreven</span></b><span class="uitleg"><span class="typ">De index ligt ernaast en is alleen-lezen.</span></span></li>
+        <li><b><span class="typ kop">Het draait lokaal</span></b><span class="uitleg"><span class="typ">Het model staat op een machine van de gemeente. Documenttekst verlaat het gebouw niet.</span></span></li>
+        <li><b><span class="typ kop">De reden is het product, niet het oordeel</span></b><span class="uitleg"><span class="typ">Een ja of een nee is weinig waard. De reden is wat een behandelaar naleest.</span></span></li>
+        <li><b><span class="typ kop">De kennis staat in een bestand dat de gemeente zelf aanpast</span></b><span class="uitleg"><span class="typ">Gewone tekst, geen code. Wat daar verandert, verandert de volgende nacht.</span></span></li>
+      </ol>
+    </section>
+  </div>
+
+  <aside class="bewijs">
+    <div class="schermpje">
+      <div class="kop">
+        <span class="punt"></span><span class="punt"></span><span class="punt"></span>
+        <span class="t">het scherm van de behandelaar</span>
+      </div>
+      <div class="vz"><b>het Woo-verzoek</b>bouwplannen en flexwoningen op locatie Bogelscamp,
+        vanaf 1 januari 2023</div>
+      <ol>
+        <li class="br erbij af"><span class="vink" aria-hidden="true">&#10003;</span><span class="nm">4 procedure</span><span class="st">akkoord</span></li>
+        <li class="br erbij af"><span class="vink" aria-hidden="true">&#10003;</span><span class="nm">6. Stappenplan Bogelscamp</span><span class="st">akkoord</span></li>
+        <li class="br erbij"><span class="vink" aria-hidden="true"></span><span class="nm">3 FW Conceptueel kader Bögelscamp</span><span class="st">voorstel</span></li>
+        <li class="br erbij"><span class="vink" aria-hidden="true"></span><span class="nm">2 20230118 Notitie Inspanningen Programma's</span><span class="st">voorstel</span></li>
+        <li class="br erbij"><span class="vink" aria-hidden="true"></span><span class="nm">1a Collegeadvies definitief-</span><span class="st">voorstel</span></li>
+      </ol>
+      <div class="reden">
+        <b>de reden bij het bovenste voorstel</b>
+        <p>Het document valt binnen de reikwijdte van het Woo-verzoek omdat het een stappenplan is dat specifiek gaat over de 'bouwplannen en het plaatsen van flexwoningen op locatie Bögelscamp', wat exact overeenkomt met het onderwerp in de scopespecificatie.</p>
+      </div>
+      <div class="knopjes">
+        <span class="ja">Akkoord</span><span>Buiten de reikwijdte</span>
+        <span>Aanpassen</span><span>Later</span>
+      </div>
+    </div>
+    <p class="onder">Een echte zaak uit Dinkelland. De bestandsnamen, de volgorde en de reden
+      zijn wat het systeem die nacht heeft opgeschreven.</p>
+  </aside>
+</div>
+
+<div class="cijfers">
+  <div class="cijfer">
+    <span class="groot">5 van 5</span>
+    <h3><span class="vink" aria-hidden="true">&#10003;</span>Het voorsorteren zet de goede stukken bovenaan</h3>
+    <p>Alle 5 documenten die in het besluit horen stonden op plaats 1 tot en
+      met 5 van 16, v&oacute;&oacute;rdat er iets gelezen was. Drie
+      ranglijsten samengevoegd, zonder taalmodel.</p>
+  </div>
+  <div class="cijfer">
+    <span class="groot">16 van 16</span>
+    <h3><span class="vink" aria-hidden="true">&#10003;</span>Een offline model beoordeelt de reikwijdte</h3>
+    <p>Even vaak hetzelfde oordeel als de gemeente zelf, op alle 16 documenten.
+      Mediaan 11,4 minuten per document, 4,0 uur over 15 van de 16 documenten, op
+      6,6&nbsp;GB aan modelbestand.</p>
+  </div>
+  <div class="cijfer">
+    <span class="groot">0</span>
+    <h3><span class="vink" aria-hidden="true">&#10003;</span>Documenten die het gebouw verlaten</h3>
+    <p>Het model draait op een machine van de gemeente. Getest op een laptop van 600 euro uit
+      2020, zonder videokaart. Geen cloud, geen dienst van iemand anders.</p>
+  </div>
+</div>
+
+<section class="blok">
+  <h2>En een document waar het nee tegen zegt</h2>
+  <p style="font-family:var(--mono);font-size:.79rem;color:var(--muted);margin-bottom:.45rem">
+    Q_A noodopvang in Aloysiuslocatie</p>
+  <p style="font-size:.92rem;max-width:72ch">Het document valt niet binnen de reikwijdte van het Woo-verzoek omdat de locatie in het document (voormalige Aloysiusschool in Losser) verschilt van de locatie in het verzoek (locatie Bögelscamp/voormalig voetbalveld). Ook gaat het document over noodopvang voor asielzoekers, terwijl het verzoek specifiek vraagt naar bouwplannen en flexwoningen. Omdat de aangelegenheid en het onderwerp niet overeenkomen met de inhoud van het document, is dit geen relevant stuk voor het besluit.</p>
+  <p class="mager" style="margin:0">Twee tijdelijke woonlocaties, twee verschillende zaken.
+    Het verschil met een systeem dat gewoon &ldquo;nee&rdquo; zegt is dat hier staat
+    w&aacute;&aacute;rom, en dat een behandelaar dat in seconden nakijkt.</p>
+</section>
+
+<section class="blok" style="margin-top:28px">
+  <h2>Hoe het werkt, in zes stappen</h2>
+  <p class="mager" style="margin-bottom:.6rem">E&eacute;n echt verzoek, van de brief tot het
+    besluit, met op elke stap wat het systeem werkelijk opschreef. Ongeveer twee minuten.</p>
+  <p style="margin:0"><a href="van-brief-tot-besluit.html"
+    style="color:var(--signal)">Van brief tot besluit, in zes stappen</a></p>
+</section>
+
+<footer>
+  Gemeente Dinkelland, Woo-verzoek om bouwplannen en flexwoningen op locatie Bogelscamp.
+  De documenten, de volgorde, de oordelen en de redenen op deze pagina zijn wat het systeem
+  werkelijk heeft opgeschreven op 24 en 25 november 2026. Geen voorbeeldtekst.
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var lijst = document.getElementById("principes");
+  if (!lijst) { return; }
+  // Veertien stukken tekst in leesvolgorde: kop, uitleg, kop, uitleg.
+  var stukken = Array.prototype.slice.call(lijst.querySelectorAll(".typ"));
+  var traag = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // De volledige tekst staat al in de pagina. Pas hier wordt hij weggehaald om getypt te
+  // worden, en meteen vervangen door een kopie die alleen een voorleesprogramma leest. Zo
+  // mist niemand iets: geen JavaScript betekent gewoon de hele lijst.
+  function klaarzetten() {
+    lijst.classList.add("wacht");
+    stukken.forEach(function (el) {
+      el.dataset.woorden = el.textContent;
+      var stil = document.createElement("span");
+      stil.className = "sr";
+      stil.textContent = el.textContent;
+      el.parentNode.insertBefore(stil, el);
+      el.setAttribute("aria-hidden", "true");
+      el.textContent = "";
+    });
+  }
+
+  // Een kop gaat langzamer dan zijn uitleg. Dat is hoe iemand het ook zou schrijven, en het
+  // houdt veertien regels binnen een kleine twintig seconden.
+  function typ(el) {
+    return new Promise(function (klaar) {
+      var tekst = el.dataset.woorden;
+      var tempo = el.classList.contains("kop") ? 24 : 13;
+      var i = 0;
+      el.classList.add("typt");
+      (function stap() {
+        el.textContent = tekst.slice(0, ++i);
+        if (i < tekst.length) { return setTimeout(stap, tempo); }
+        el.classList.remove("typt");
+        setTimeout(klaar, el.classList.contains("kop") ? 130 : 260);
+      }());
+    });
+  }
+
+  async function schrijf() {
+    for (var i = 0; i < stukken.length; i++) {
+      await typ(stukken[i]);
+    }
+    lijst.classList.remove("wacht");
+  }
+
+  if (traag) { return; }   // alles staat er al, en zo blijft het
+  klaarzetten();
+
+  if (!("IntersectionObserver" in window)) { schrijf(); return; }
+  // Vroeg genoeg om het begin niet te missen: zodra een tiende van de lijst in beeld is.
+  var kijker = new IntersectionObserver(function (items, zelf) {
+    items.forEach(function (it) {
+      if (!it.isIntersecting) { return; }
+      zelf.disconnect();
+      setTimeout(schrijf, 260);
+    });
+  }, { threshold: 0.1 });
+  kijker.observe(lijst);
+}());
+</script>

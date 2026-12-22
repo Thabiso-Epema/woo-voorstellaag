@@ -1,0 +1,417 @@
+<title>Van brief tot besluit in zes stappen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Eén lichte stand en één letterfamilie. Zie presentatie/stijl.py. */
+  :root {
+    color-scheme: light;
+    --paper: #f4f6f7;
+    --card: #ffffff;
+    --ink: #161e27;
+    --muted: #5c6b79;
+    --faint: #8a98a5;
+    --line: #d5dce2;
+    --box: #e6ebef;
+    --rail: #22303f;
+    --signal: #a8452a;
+    --good: #2f6b4f;
+    --good-bg: #e4efe9;
+    --mark: #22303f;
+    --mark-ink: #f4f6f7;
+    --sans: "IBM Plex Sans", ui-sans-serif, system-ui, "Segoe UI", Helvetica, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans);
+         font-size: 16px; line-height: 1.55; padding: 0 16px 72px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
+  h1 { font-size: clamp(1.85rem, 1.15rem + 3vw, 3rem); line-height: 1.05;
+       letter-spacing: -.022em; font-weight: 700; }
+  h2 { font-size: clamp(1.15rem, 1.02rem + .6vw, 1.42rem); line-height: 1.22; }
+  p { margin: 0 0 .85rem; }
+
+  header.top { padding: 48px 0 8px; }
+  .strap { font-family: var(--mono); font-size: .92rem; color: var(--signal); margin: .9rem 0 0; }
+  .intro { font-size: 1.1rem; color: var(--muted); max-width: 56ch; margin: 1.1rem 0 0; }
+
+  /* ---- de zes stappen ---- */
+  .stap { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 20px;
+          padding: 30px 0 0; }
+  @media (max-width: 720px) { .stap { grid-template-columns: 34px minmax(0, 1fr); gap: 0 12px; } }
+  .stap .as { position: relative; }
+  .stap .as .bol { width: 32px; height: 32px; border-radius: 50%; background: var(--mark);
+                   color: var(--mark-ink); display: grid; place-items: center;
+                   font-family: var(--mono); font-size: .88rem; font-weight: 500;
+                   position: relative; z-index: 2; }
+  @media (max-width: 720px) { .stap .as .bol { width: 26px; height: 26px; font-size: .76rem; } }
+  .stap .as::before { content: ""; position: absolute; left: 15px; top: 32px; bottom: -30px;
+                      width: 2px; background: var(--line); }
+  @media (max-width: 720px) { .stap .as::before { left: 12px; top: 26px; } }
+  .stap:last-of-type .as::before { display: none; }
+  .stap h2 { margin-bottom: .4rem; }
+  .stap .wat { font-size: 1rem; color: var(--muted); max-width: 62ch; margin: 0 0 1rem; }
+  .stap .wat b { color: var(--ink); font-weight: 600; }
+
+  /* ---- echte stukken ---- */
+  .stuk { background: var(--card); border: 1px solid var(--line); border-radius: 3px;
+          overflow: hidden; }
+  .stuk > .lab { padding: 8px 13px; background: var(--box); border-bottom: 1px solid var(--line);
+                 font-family: var(--mono); font-size: .67rem; color: var(--faint); }
+  .stuk .tekst { padding: 13px 15px; font-size: .9rem; line-height: 1.5; margin: 0; }
+  .stuk .tekst.mono { font-family: var(--mono); font-size: .78rem; line-height: 1.6;
+                      white-space: pre-wrap; color: var(--muted); }
+  .stuk .cit { padding: 13px 15px; font-size: .92rem; line-height: 1.5; margin: 0;
+               border-left: 3px solid var(--rail); }
+
+  .vr { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 2px 14px;
+        padding: 9px 15px; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .vr:last-child { border-bottom: 0; }
+  .vn { font-family: var(--mono); font-size: .72rem; color: var(--signal); }
+  .vw { font-size: .9rem; }
+  .vt { grid-column: 2; font-size: .78rem; color: var(--faint); }
+
+  /* ---- de stapel die zichzelf sorteert ---- */
+  .sorteer { position: relative; }
+  .sorteer ol { list-style: none; margin: 0; padding: 0; position: relative; }
+  .rij { position: absolute; left: 0; right: 0; height: 30px; display: grid;
+         grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; align-items: center;
+         padding: 0 13px; font-size: .78rem; border-bottom: 1px solid var(--line);
+         background: var(--card);
+         transition: top .95s cubic-bezier(.66, .02, .25, 1), background .4s ease; }
+  .rij .pos { font-family: var(--mono); font-size: .7rem; color: var(--faint);
+              font-variant-numeric: tabular-nums; }
+  .rij .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+             color: var(--muted); }
+  .rij .st { font-family: var(--mono); font-size: .62rem; color: var(--good);
+             white-space: nowrap; opacity: 0; transition: opacity .5s ease .6s; }
+  .rij.erbij { background: var(--good-bg); }
+  .rij.erbij .nm { color: var(--ink); font-weight: 600; }
+  .sorteer.na .rij.erbij .st { opacity: 1; }
+  .sorteerbalk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+                 padding: 9px 13px; background: var(--box);
+                 border-bottom: 1px solid var(--line); font-family: var(--mono);
+                 font-size: .68rem; color: var(--faint); }
+  .sorteerbalk .nu { color: var(--ink); }
+  .sorteerbalk button { font-family: var(--sans); font-size: .76rem; padding: 5px 11px;
+                        margin-left: auto; border: 1px solid var(--line); border-radius: 3px;
+                        background: var(--card); color: var(--ink); cursor: pointer; }
+  .sorteerbalk button:hover { border-color: var(--signal); color: var(--signal); }
+
+  /* ---- de opname ---- */
+  .speler { border-radius: 4px; overflow: hidden; border: 1px solid var(--rail);
+            box-shadow: 0 12px 30px rgba(16, 24, 33, .16); }
+  .kozijn { background: var(--rail); color: #dce4ea; display: flex; align-items: center;
+            gap: 7px; padding: 8px 12px; }
+  .kozijn .punt { width: 7px; height: 7px; border-radius: 50%; background: #475a6c;
+                  flex: none; }
+  .kozijn .t { font-family: var(--mono); font-size: .67rem; opacity: .8; margin-left: 4px; }
+  .kozijn button { font-family: var(--sans); font-size: .74rem; padding: 4px 10px;
+                   margin-left: auto; border: 1px solid #45586a; border-radius: 3px;
+                   background: #2d3e50; color: #e8edf2; cursor: pointer; }
+  .scherm { background: var(--paper); padding: 12px; position: relative; }
+  .scherm button { pointer-events: none; }
+  .mini { background: var(--card); border: 1px solid var(--line); border-radius: 3px; }
+  .mini ol { list-style: none; margin: 0; padding: 0; }
+  .mr { display: grid; grid-template-columns: 15px minmax(0, 1fr) auto; gap: 7px;
+        align-items: center; padding: 7px 11px; border-bottom: 1px solid var(--line);
+        font-size: .76rem; }
+  .mr .v { color: var(--good); font-size: .82rem; line-height: 1; }
+  .mr .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  .mr.in { background: var(--good-bg); }
+  .mr.in .n { color: var(--ink); font-weight: 600; }
+  .mr .k { font-family: var(--mono); font-size: .62rem; color: var(--faint); }
+  .mr.af .k { color: var(--good); }
+  .mini .acties { display: flex; gap: 6px; padding: 9px 11px; flex-wrap: wrap; }
+  .mini .acties button { font: inherit; font-size: .74rem; padding: 6px 11px;
+                         border: 1px solid var(--line); border-radius: 3px;
+                         background: var(--card); color: var(--ink); }
+  .mini .acties button.ja { border-color: var(--good); color: var(--good); font-weight: 600; }
+  .mini .acties button.druk { background: var(--good); color: var(--card); }
+  .cursor { position: absolute; width: 19px; height: 19px; pointer-events: none; opacity: 0;
+            z-index: 5; filter: drop-shadow(0 1px 3px rgba(0,0,0,.4)); }
+  .cursor.aan { opacity: 1; }
+
+  .slot { margin-top: 42px; padding: 20px 20px 17px; background: var(--card);
+          border: 1px solid var(--line); border-radius: 3px; }
+  .slot a { color: var(--signal); }
+  footer { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line);
+           font-size: .82rem; color: var(--faint); }
+  @media (prefers-reduced-motion: reduce) {
+    .rij { transition: none; } .cursor { display: none; }
+  }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <h1>Van brief tot besluit,<br>in zes stappen</h1>
+  <p class="strap">Voorgesorteerd door AI. Besloten door een mens.</p>
+  <p class="intro">E&eacute;n echt Woo-verzoek aan de gemeente Dinkelland, en de zestien
+    documenten die eronder konden vallen. Elke stap hieronder toont wat het systeem op dat
+    moment werkelijk heeft opgeschreven.</p>
+</header>
+
+<section class="stap">
+  <div class="as"><div class="bol">1</div></div>
+  <div>
+    <h2>Er komt een Woo-verzoek binnen</h2>
+    <p class="wat">Een gewoon bericht. Geen vorm, geen formulier: ergens tussen de aanhef en de
+      groet staat waar iemand informatie over wil.</p>
+    <div class="stuk">
+      <div class="lab">de brief, zoals hij binnenkwam</div>
+      <p class="cit">&ldquo;dat ziet op alle informatie die bekend is met betrekking tot de bouwplannen en het plaatsen van flexwoningen op locatie Bögelscamp, vanaf 1 januari 2023 tot heden.&rdquo;</p>
+    </div>
+  </div>
+</section>
+
+<section class="stap">
+  <div class="as"><div class="bol">2</div></div>
+  <div>
+    <h2>Het systeem schrijft op wat er gevraagd wordt</h2>
+    <p class="wat">E&eacute;n keer lezen, en er een afbakening van maken waar documenten tegen
+      te houden zijn. <b>Hierna praat elke volgende stap tegen deze velden en nooit meer tegen
+      de brief</b>, zodat niemand halverwege iets anders gaat beoordelen.</p>
+    <div class="stuk">
+      <div class="lab">de scopespecificatie, door het systeem geschreven</div>
+          <div class="vr"><span class="vn">aangelegenheid</span><span class="vw">WOO verzoek inzake bouwplannen en flexwoningen op locatie Bögelscamp</span><span class="vt">de zaak waar het om gaat</span></div>
+          <div class="vr"><span class="vn">onderwerp</span><span class="vw">bouwplannen en het plaatsen van flexwoningen op locatie Bögelscamp</span><span class="vt">de woorden om mee te zoeken</span></div>
+          <div class="vr"><span class="vn">periode</span><span class="vw">vanaf 1 januari 2023 tot heden</span><span class="vt">van wanneer tot wanneer</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="stap">
+  <div class="as"><div class="bol">3</div></div>
+  <div>
+    <h2>De hele stapel wordt voorgesorteerd</h2>
+    <p class="wat">In een map staan de documenten op alfabet. Het systeem legt ze in de
+      volgorde waarin ze het beste gelezen kunnen worden. <b>Niets wordt verwijderd.</b></p>
+    <p class="wat">In dit voorbeeld zette het voorsorteren de documenten die erbij horen
+      bovenaan. Dat is geen garantie, maar het is precies waar het voor dient: zo hoeft niet de
+      hele stapel te worden afgegaan.</p>
+    <div class="stuk sorteer" id="sorteer">
+      <div class="sorteerbalk">
+        <span>volgorde: <span class="nu" id="nu">op alfabet, zoals in een map</span></span>
+        <button type="button" id="sorteerknop">Sorteer opnieuw</button>
+      </div>
+      <ol id="stapel">
+          <li class="rij" data-van="0" data-naar="15"><span class="pos"></span><span class="nm">001 Asfaltboring Nutterseweg</span><span class="st"></span></li>
+          <li class="rij" data-van="1" data-naar="14"><span class="pos"></span><span class="nm">002 Asfaltboring Nutterseweg 2</span><span class="st"></span></li>
+          <li class="rij" data-van="2" data-naar="11"><span class="pos"></span><span class="nm">004 Gegevens wegvakonderdelen Nutterseweg te Oud Ootmarsum</span><span class="st"></span></li>
+          <li class="rij" data-van="3" data-naar="10"><span class="pos"></span><span class="nm">005 Ongeval Nutterseweg 4 augustus 2022</span><span class="st"></span></li>
+          <li class="rij" data-van="4" data-naar="12"><span class="pos"></span><span class="nm">006 Klein onderhoud asfalt</span><span class="st"></span></li>
+          <li class="rij" data-van="5" data-naar="8"><span class="pos"></span><span class="nm">1. Bezoekverslag regulierre controle, Hoofdstraat 9, april 2022 (1)</span><span class="st"></span></li>
+          <li class="rij erbij" data-van="6" data-naar="4"><span class="pos"></span><span class="nm">1a Collegeadvies definitief-</span><span class="st">hoort erbij</span></li>
+          <li class="rij erbij" data-van="7" data-naar="3"><span class="pos"></span><span class="nm">2 20230118 Notitie Inspanningen Programma's</span><span class="st">hoort erbij</span></li>
+          <li class="rij" data-van="8" data-naar="13"><span class="pos"></span><span class="nm">2. Adviesrapport, Hoofdstraat 9 d.d. 21 juni 2022 (29-5-2022) (1)</span><span class="st"></span></li>
+          <li class="rij erbij" data-van="9" data-naar="2"><span class="pos"></span><span class="nm">3 FW Conceptueel kader Bögelscamp</span><span class="st">hoort erbij</span></li>
+          <li class="rij erbij" data-van="10" data-naar="0"><span class="pos"></span><span class="nm">4 procedure</span><span class="st">hoort erbij</span></li>
+          <li class="rij erbij" data-van="11" data-naar="1"><span class="pos"></span><span class="nm">6. Stappenplan Bogelscamp</span><span class="st">hoort erbij</span></li>
+          <li class="rij" data-van="12" data-naar="9"><span class="pos"></span><span class="nm">Openbaar gemaakt document - Collegeadvies Beeldkwaliteitsplan BKP 2020</span><span class="st"></span></li>
+          <li class="rij" data-van="13" data-naar="5"><span class="pos"></span><span class="nm">Openbaar gemaakt document 1</span><span class="st"></span></li>
+          <li class="rij" data-van="14" data-naar="7"><span class="pos"></span><span class="nm">Openbaar gemaakt document 2</span><span class="st"></span></li>
+          <li class="rij" data-van="15" data-naar="6"><span class="pos"></span><span class="nm">Q_A noodopvang in Aloysiuslocatie</span><span class="st"></span></li>
+      </ol>
+    </div>
+    <p class="wat" style="margin-top:1rem">Op alfabet stonden ze verspreid door de lijst. Na
+      het voorsorteren staan ze bovenaan, <b>voordat er iets gelezen was</b>. In die volgorde
+      worden ze daarna gelezen.</p>
+  </div>
+</section>
+
+<section class="stap">
+  <div class="as"><div class="bol">4</div></div>
+  <div>
+    <h2>Elk document wordt gelezen zonder de vraag te kennen</h2>
+    <p class="wat">Nu begint het lezen, bovenaan de stapel. Per document krijgt het model het
+      hele stuk en &eacute;&eacute;n opdracht: beschrijf het. <b>Het weet op dit moment niet
+      waarvoor.</b> Een model dat de vraag al kent, gaat in het document zoeken naar wat de
+      vraag bevestigt, en schrijft dan op wat er niet staat.</p>
+    <p class="wat" style="margin-bottom:.7rem">Hieronder staat wat het model opschreef over het
+      document dat op plaats 2 lag.</p>
+    <div class="stuk">
+      <div class="lab">beurt 1 &middot; 6. Stappenplan Bogelscamp</div>
+      <p class="tekst">Het document is een stappenplan voor de realisatie van 30 flexwoningen in Bogelscamp, in samenwerking met Mijande Wonen.</p>
+    </div>
+  </div>
+</section>
+
+<section class="stap">
+  <div class="as"><div class="bol">5</div></div>
+  <div>
+    <h2>Dan pas de vraag, en een reden</h2>
+    <p class="wat">Voor datzelfde document komt de scope erbij, in hetzelfde gesprek, met de
+      eigen beschrijving er nog boven. Het model moet zich dus houden aan wat het zelf net over
+      dit document heeft gezegd.</p>
+    <p class="wat" style="margin-bottom:.7rem"><b>Stap 4 en 5 gaan zo de hele stapel door,
+      van boven naar beneden</b>, een document per keer. Dat is het dure deel, en het is de
+      reden dat dit &rsquo;s nachts gebeurt.</p>
+    <div class="stuk">
+      <div class="lab">beurt 2 &middot; het oordeel en de motivering</div>
+      <p class="tekst">Het document valt binnen de reikwijdte van het Woo-verzoek omdat het een stappenplan is dat specifiek gaat over de 'bouwplannen en het plaatsen van flexwoningen op locatie Bögelscamp', wat exact overeenkomt met het onderwerp in de scopespecificatie. Het document beschrijft concrete ontwikkelingen, opties voor realisatie (door Mijande Wonen of de gemeente), financieringsvragen en stedenbouwkundige plannen voor deze specifieke locatie. Hoewel er geen expliciete datum staat in het document zelf, betreft het een proces dat logischerwijs plaatsvindt na de startdatum van het verzoek (1 januari 2023) en leidt tot de huidige situatie ('tot heden'). Het document is dus relevant voor de aangelegenheid.</p>
+    </div>
+  </div>
+</section>
+
+<section class="stap">
+  <div class="as"><div class="bol">6</div></div>
+  <div>
+    <h2>De behandelaar beslist</h2>
+    <p class="wat">&rsquo;s Ochtends staat de hele stapel klaar: per document een voorstel en
+      een reden. De behandelaar werkt de stapel van boven naar beneden af en kijkt bij elk
+      stuk na of het voorstel klopt. Dat is sneller dan zelf zoeken. <b>Het systeem legt niets vast;
+      dat doet de behandelaar met een van deze vier knoppen.</b></p>
+    <figure class="speler" style="margin:0">
+      <div class="kozijn">
+        <span class="punt"></span><span class="punt"></span><span class="punt"></span>
+        <span class="t">opname &middot; het scherm van de behandelaar</span>
+        <button type="button" id="speelknop">Opnieuw</button>
+      </div>
+      <div class="scherm">
+        <svg class="cursor" id="cursor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 2 L4 19 L8.6 14.7 L11.6 21.5 L14.6 20.2 L11.6 13.6 L18 13.2 Z"
+                fill="#ffffff" stroke="#161e27" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+        <div class="mini">
+          <ol id="minilijst">
+            <li class="mr in"><span class="v" aria-hidden="true"></span><span class="n">4 procedure</span><span class="k">voorstel</span></li>
+            <li class="mr in"><span class="v" aria-hidden="true"></span><span class="n">6. Stappenplan Bogelscamp</span><span class="k">voorstel</span></li>
+            <li class="mr in"><span class="v" aria-hidden="true"></span><span class="n">3 FW Conceptueel kader Bögelscamp</span><span class="k">voorstel</span></li>
+            <li class="mr"><span class="v"></span><span class="n">Openbaar gemaakt document 1</span><span class="k">buiten</span></li>
+            <li class="mr"><span class="v"></span><span class="n">Q_A noodopvang in Aloysiuslocatie</span><span class="k">buiten</span></li>
+          </ol>
+          <div class="acties">
+            <button type="button" class="ja" id="akkoord" tabindex="-1">Akkoord</button>
+            <button type="button" tabindex="-1">Buiten de reikwijdte</button>
+            <button type="button" tabindex="-1">Aanpassen</button>
+            <button type="button" tabindex="-1">Later</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<div class="slot">
+  <h2>En dan?</h2>
+  <p style="color:var(--muted);max-width:64ch;margin-bottom:.6rem">Hierboven staat
+    &eacute;&eacute;n zaak van zestien documenten. Wat er verder van dit systeem bestaat, wat
+    er gemeten is en waar het misgaat, staat in de uitgebreide versie.</p>
+  <p style="margin:0">Die uitgebreide versie toont de volledige tekst van echte Woo-documenten en staat daarom niet online. Op aanvraag: <a href="mailto:epema.thabiso@gmail.com">epema.thabiso@gmail.com</a>.</p>
+</div>
+
+<footer>
+  Gemeente Dinkelland, Woo-verzoek om bouwplannen en flexwoningen op locatie Bogelscamp.
+  De brief, de scope, de volgorde, de lezing en de motivering zijn wat het systeem werkelijk
+  heeft opgeschreven op 24 en 25 november 2026. De alfabetische beginorde is uit diezelfde
+  zestien bestandsnamen afgeleid.
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var H = 30;
+  var traag = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- de stapel die zichzelf sorteert -----------------------------------
+  var doos = document.getElementById("sorteer");
+  var lijst = document.getElementById("stapel");
+  var nu = document.getElementById("nu");
+  var sknop = document.getElementById("sorteerknop");
+  var rijen = Array.prototype.slice.call(lijst.children);
+  lijst.style.height = (rijen.length * H) + "px";
+
+  function zet(veld) {
+    rijen.forEach(function (li) {
+      var i = parseInt(li.dataset[veld], 10);
+      li.style.top = (i * H) + "px";
+      li.querySelector(".pos").textContent = (i + 1);
+    });
+  }
+  function sorteer() {
+    doos.classList.remove("na");
+    nu.textContent = "op alfabet, zoals in een map";
+    zet("van");
+    setTimeout(function () {
+      zet("naar");
+      doos.classList.add("na");
+      nu.textContent = "in leesvolgorde, door het systeem";
+    }, traag ? 60 : 1100);
+  }
+  zet("van");
+  sknop.addEventListener("click", sorteer);
+  if ("IntersectionObserver" in window) {
+    var k1 = new IntersectionObserver(function (items, zelf) {
+      items.forEach(function (it) {
+        if (!it.isIntersecting) { return; }
+        zelf.disconnect();
+        sorteer();
+      });
+    }, { threshold: 0.35 });
+    k1.observe(doos);
+  } else { sorteer(); }
+
+  // ---- de opname ---------------------------------------------------------
+  var cursor = document.getElementById("cursor");
+  var vlak = cursor.parentNode;
+  var mini = document.getElementById("minilijst");
+  var akkoord = document.getElementById("akkoord");
+  var pknop = document.getElementById("speelknop");
+  var draait = false, stoppen = false;
+
+  function wacht(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function naar(el, ms) {
+    var a = vlak.getBoundingClientRect(), b = el.getBoundingClientRect();
+    cursor.style.transition = "left " + ms + "ms ease-in-out, top " + ms
+      + "ms ease-in-out, opacity .25s";
+    cursor.style.left = (b.left - a.left + b.width * 0.42) + "px";
+    cursor.style.top = (b.top - a.top + b.height * 0.5) + "px";
+    return wacht(ms);
+  }
+  async function ronde() {
+    Array.prototype.forEach.call(mini.children, function (li) {
+      li.classList.remove("af");
+      li.querySelector(".v").textContent = "";
+      if (li.classList.contains("in")) { li.querySelector(".k").textContent = "voorstel"; }
+    });
+    cursor.classList.add("aan");
+    await naar(mini.children[0], 10);
+    await wacht(450);
+    for (var i = 0; i < 3 && !stoppen; i++) {
+      var li = mini.children[i];
+      await naar(li, 560);
+      await wacht(780);
+      if (stoppen) { return; }
+      await naar(akkoord, 560);
+      akkoord.classList.add("druk");
+      await wacht(250);
+      akkoord.classList.remove("druk");
+      li.classList.add("af");
+      li.querySelector(".v").textContent = "\u2713";
+      li.querySelector(".k").textContent = "akkoord";
+      await wacht(380);
+    }
+    await wacht(1300);
+    cursor.classList.remove("aan");
+    await wacht(600);
+  }
+  async function lus() {
+    if (draait) { stoppen = true; return; }
+    draait = true; stoppen = false; pknop.textContent = "Pauze";
+    while (!stoppen) { await ronde(); }
+    cursor.classList.remove("aan");
+    pknop.textContent = "Opnieuw"; draait = false;
+  }
+  pknop.addEventListener("click", lus);
+  if (!traag && "IntersectionObserver" in window) {
+    var k2 = new IntersectionObserver(function (items) {
+      items.forEach(function (it) {
+        if (it.isIntersecting && !draait) { lus(); }
+        else if (!it.isIntersecting && draait) { stoppen = true; }
+      });
+    }, { threshold: 0.3 });
+    k2.observe(vlak);
+  }
+}());
+</script>
